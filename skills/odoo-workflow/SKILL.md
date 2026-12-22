@@ -3,7 +3,7 @@ name: odoo-workflow
 description: >
   Mandatory pre-code gate and definition-of-done for ANY Odoo change (add field, override method,
   inherit view/xpath, OWL/JS patch, wizard, cron, controller, report, security, migration, bug fix,
-  refactor, "optimize", "clean code", "stick to base"), Odoo 16-19. Also when the user pastes an
+  refactor, "optimize", "clean code", "stick to base"), Odoo 16-20. Also when the user pastes an
   Odoo traceback or install/upgrade error (ParseError "cannot be located in parent view", "Field
   ... does not exist", missing xmlid) or asks where an Odoo model, field, method, view or xmlid is
   defined. Run BEFORE brainstorming or planning: Odoo design questions are answered by tracing the
@@ -112,8 +112,10 @@ grep -rnE --include='*.js' "^export (default )?(class|function|const) NAME[^A-Za
 #     its controller class (an `import CLASS as ALIAS` hit: run the class grep again with ALIAS)
 grep -rnE --include='*.py' "@(http\.)?route\(.*['\"]URL['\"]|^\s*(route=)?\[?\s*['\"]URL['\"]" ROOTS
 grep -rnE --include='*.py' "^class \w+\(([^)]*[ ,])?([A-Za-z_.]+\.)?CLASS[,)]|import.*[ ,]CLASS as " ROOTS
-# S1. ACL rows and record rules on MODEL (dots as underscores)
+# S1. ACL rows and record rules on MODEL (dots as underscores); 20: ir.access rows (permissions and
+#     restrictions in one file) by model name, then the XML form below
 grep -rn --include='ir.model.access.csv' "model_MODEL_UNDERSCORED," ROOTS
+grep -rnF --include='ir.access.csv' ",MODEL," ROOTS
 grep -rlE --include='*.xml' "model_MODEL_UNDERSCORED['\"]" ROOTS | grep security
 # U1. Every use of NAME before renaming, removing, or changing the signature of a field or method
 grep -rnwE --include='*.py' --include='*.xml' --include='*.js' --include='*.csv' --include='*.scss' "NAME" ROOTS
@@ -200,7 +202,7 @@ Rules:
   `_check_company_auto`. New relational fields to company-bound comodels get
   `check_company=True`. A new model with `company_id` gets a record rule as core writes it:
   `[('company_id', 'in', company_ids)]`, or `[('company_id', 'in', company_ids + [False])]` when
-  the company is optional.
+  the company is optional. On 20 that is a group-less row in `security/ir.access.csv`.
 - **Schema change.** Renaming, removing or retyping a stored field, changing or removing
   selection keys, adding `required`, adding a stored compute to a populated table, or renaming
   a model needs a `migration` row: the new manifest version and the
@@ -232,10 +234,10 @@ with one implementation.
   prints), not the public method that wraps it. Call `super()` and add the smallest delta; never
   copy the base body.
 - Extend with `_inherit = 'model'` (a string); a new model sets `_name` explicitly. A list
-  `_inherit` without `_name` creates a new model named after the class: on 19 always (with a
+  `_inherit` without `_name` creates a new model named after the class: on 19+ always (with a
   warning), on 18 once the list has two items.
 - Every new XML or CSV file goes into the manifest `data` in load order (groups,
-  `ir.model.access.csv`, views, menus); every new static file must match an entry of the right
+  `ir.model.access.csv`, or `ir.access.csv` on 20, views, menus); every new static file must match an entry of the right
   `assets` bundle. An unlisted file installs cleanly and does nothing.
 - `sudo()` naming: bind any recordset obtained through `sudo()` to a name ending in `_sudo`
   (`partner_sudo = self.partner_id.sudo()`,

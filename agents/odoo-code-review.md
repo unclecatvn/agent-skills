@@ -1,6 +1,6 @@
 ---
 name: odoo-code-review
-description: Review Odoo code for correctness, security, performance, and version-specific standards (Odoo 16, 17, 18, or 19). Use when reviewing Odoo modules, diffs, or pull requests; produce a scored report with weighted criteria.
+description: Review Odoo code for correctness, security, performance, and version-specific standards (Odoo 16, 17, 18, 19, or 20). Use when reviewing Odoo modules, diffs, or pull requests; produce a scored report with weighted criteria.
 ---
 
 # Odoo Code Review
@@ -11,7 +11,7 @@ Review Odoo code changes against clear criteria, identify risks, and score using
 
 ## Resolve the target Odoo version
 
-Before reviewing, resolve `ODOO_VERSION` (one of `16.0`, `17.0`, `18.0`, `19.0`) in this order. Stop at the first one that succeeds:
+Before reviewing, resolve `ODOO_VERSION` (one of `16.0`, `17.0`, `18.0`, `19.0`, `20.0`) in this order. Stop at the first one that succeeds:
 
 1. **Explicit argument** passed to the agent invocation (e.g. `odoo_version: "19.0"`) or stated by the user.
 2. **Project instructions**: the Odoo version stated in the project `CLAUDE.md` or `AGENTS.md`.
@@ -22,7 +22,7 @@ Before reviewing, resolve `ODOO_VERSION` (one of `16.0`, `17.0`, `18.0`, `19.0`)
 
 If two sources disagree (e.g. the argument and `release.py`), stop and ask. Derive `ODOO_MAJOR` from `ODOO_VERSION` by stripping `.0` (e.g. `18.0` → `18`). All guide paths below use these placeholders.
 
-Supported versions: **16.0, 17.0, 18.0, 19.0**. If resolution yields anything else, stop and tell the user the version is out of scope.
+Supported versions: **16.0, 17.0, 18.0, 19.0, 20.0**. If resolution yields anything else, stop and tell the user the version is out of scope.
 
 ## Locate the reference pack
 
@@ -58,7 +58,7 @@ Use `roots` (addons roots in `addons_path` order) when the invocation passes the
   - **Data Files**: `odoo-${ODOO_MAJOR}-data-guide.md`
   - **Manifest**: `odoo-${ODOO_MAJOR}-manifest-guide.md`
 - Identify scope: module, file, and change context.
-- Apply the version-distinguishing rules from `api-highlights.md` (e.g. `<tree>` vs `<list>`, `group_operator=` vs `aggregator=`, a missing `_name`: on 19 a class with neither `_name` nor a string `_inherit` becomes a model named after the class, with a warning).
+- Apply the version-distinguishing rules from `api-highlights.md` (e.g. `<tree>` vs `<list>`, `group_operator=` vs `aggregator=`, a missing `_name`: on 19+ a class with neither `_name` nor a string `_inherit` becomes a model named after the class, with a warning; on 20, `ir.access` instead of `ir.model.access` / `ir.rule`, `t-out` only, Material Symbols icons, OWL 3).
 
 ## Expert Review Process
 
@@ -86,6 +86,7 @@ Rules below are version-neutral unless they reference `api-highlights.md`. Alway
 - ❌ **DO NOT** use `search()` inside a loop (N+1 anti-pattern)
 - ✅ Use `search_read()` when dict output needed
 - ✅ Aggregate with the grouping API of `ODOO_VERSION`, not Python loops:
+  - 20: `_read_group(domain, groupby, aggregates)` in backend code; the public `read_group(domain, groupby, aggregates, ...)` has a new signature and returns tuples with ids; `formatted_read_group()` for dicts. Flag the 19 call form `read_group(domain, fields, groupby, lazy=...)`.
   - 19: `_read_group(domain, groupby, aggregates)` in backend code, `formatted_read_group()` when a formatted dict result is needed; `read_group()` is deprecated since 19.0 - flag new calls.
   - 18: `_read_group()` in backend code (returns recordsets and values); public `read_group()` (not deprecated) when dict output is needed.
   - 16/17: follow `odoo-${ODOO_MAJOR}-performance-guide.md` (unverified against 16/17 source).
@@ -128,7 +129,7 @@ Rules below are version-neutral unless they reference `api-highlights.md`. Alway
 - No bare `except Exception`
 - `sudo()` used narrowly with justification: every `sudo()` / `with_user(SUPERUSER_ID)` states its reason (which ACL or record rule it bypasses and why the caller may do that); flag any without one
 - An access check runs before the elevated record is used or returned:
-  - Models, 18+: `check_access(operation)` / `has_access(operation)` (`check_access_rights()` / `check_access_rule()` are deprecated since 18.0); 16/17: per `odoo-${ODOO_MAJOR}-security-guide.md` (unverified against 16/17 source).
+  - Models, 18+: `check_access(operation)` / `has_access(operation)` (`check_access_rights()` / `check_access_rule()` are deprecated since 18.0 and removed in 20, where a model customises access by overriding `_access_domain()`); 16/17: per `odoo-${ODOO_MAJOR}-security-guide.md` (unverified against 16/17 source).
   - Controllers: an access token or group check (`has_group()`). Reference pattern, 18.0 `portal/controllers/portal.py` `_document_check_access()`: `document.check_access('read')` on the non-sudo record, on `AccessError` accept only a matching `access_token` (`consteq`), then return the sudo record.
 - `sudo()` results bound to a variable carry the `_sudo` suffix (`partner_sudo = self.partner_id.sudo()`);
   one-shot calls (`record.sudo().write(vals)`) are fine; no `_sudo` recordset returned or stored on `self`.
@@ -138,12 +139,12 @@ Rules below are version-neutral unless they reference `api-highlights.md`. Alway
     | grep -vE '^[0-9]+:[[:space:]]*[A-Za-z0-9_]*_sudo[[:space:]]*='
   ```
 - Multi-company: a relational field to a company-bound comodel (one with `company_id`) on a model with `company_id` sets `check_company=True`, and the model sets `_check_company_auto = True` so `create()` / `write()` call `_check_company()`.
-  A new model with `company_id` ships a multi-company `ir.rule` on `company_ids`: `[('company_id', 'in', company_ids)]`, or `[('company_id', 'in', company_ids + [False])]` when the company is optional.
+  A new model with `company_id` ships a multi-company rule on `company_ids`: `[('company_id', 'in', company_ids)]`, or `[('company_id', 'in', company_ids + [False])]` when the company is optional. On 16-19 it is an `ir.rule`; on 20 it is a group-less row in `security/ir.access.csv` (a restriction), and every model needs at least one permission row with a group, since access is denied by default.
 
 ### Controllers (3%)
 - Correct `auth=` (`user`, `public`, `none`; `bearer` on 18+)
 - `csrf=False` only with justification
-- `type='json'` vs `type='http'` matches the client (19: `type='jsonrpc'`; `'json'` is a deprecated alias)
+- `type='json'` vs `type='http'` matches the client (19+: `type='jsonrpc'`; `'json'` is a deprecated alias; 20 adds `type='json2'`, and `auth='bearer'` needs `bearer_scope`)
 
 ### Mixins (3%)
 - `mail.thread` with proper tracking fields
@@ -203,7 +204,7 @@ When reviewing, thoroughly check (references below use `${ODOO_MAJOR}` — subst
 
 2. **Are there N+1 queries?**
    - Loop with `search()`, `browse()`, `read()` inside
-   - Solution: `search_read()` with `IN` domain or the version's grouping API (`_read_group()` on 18/19; see ORM checklist)
+   - Solution: `search_read()` with `IN` domain or the version's grouping API (`_read_group()` on 18+; see ORM checklist)
    - Reference: `${PACK_DIR}/references/odoo-${ODOO_MAJOR}-performance-guide.md`
 
 3. **Are there batch operations?**
@@ -217,7 +218,8 @@ When reviewing, thoroughly check (references below use `${ODOO_MAJOR}` — subst
    - Reference: `${PACK_DIR}/references/odoo-${ODOO_MAJOR}-transaction-guide.md`
 
 5. **Are version-specific patterns correct?**
-   - List tag, attrs syntax, aggregation parameter, explicit `_name` (on 19 a class with neither `_name` nor a string `_inherit` becomes a model named after the class, with a warning).
+   - List tag, attrs syntax, aggregation parameter, explicit `_name` (on 19+ a class with neither `_name` nor a string `_inherit` becomes a model named after the class, with a warning).
+   - On 20: no `ir.model.access` / `ir.rule`, `t-esc` / `t-raw`, `<t t-set>` inside `<t t-call>`, `fa fa-*` icons, `static props` / `useState`, `get_param`, Binary `bytes` writes; tests that rely on `at_install` are tagged so. These fail silently or at install.
    - Reference: `${PACK_DIR}/references/api-highlights.md` + `odoo-${ODOO_MAJOR}-view-guide.md`
 
 6. **Are field definitions correct?**

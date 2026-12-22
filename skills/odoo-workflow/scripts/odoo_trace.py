@@ -27,7 +27,8 @@ import sys
 from xml.parsers import expat
 
 SKIP_DIRS = {'.git', 'node_modules', 'static', 'i18n', 'i18n_extra', '__pycache__', 'tests', 'migrations', 'upgrades'}
-KINDS = {'Model': 'Model', 'TransientModel': 'Transient', 'AbstractModel': 'Abstract'}
+KINDS = {'Model': 'Model', 'TransientModel': 'Transient', 'AbstractModel': 'Abstract',
+         'CachedModel': 'Cached'}  # 20.0 orm/models_cached.py:10, a Model subclass
 RELATIONAL = ('Many2one', 'One2many', 'Many2many')
 FIELD_TYPES = RELATIONAL + ('Boolean', 'Integer', 'Float', 'Monetary', 'Char', 'Text', 'Html', 'Date', 'Datetime',
                             'Binary', 'Image', 'Selection', 'Reference', 'Many2oneReference', 'Json', 'Properties')
@@ -253,7 +254,7 @@ def build_roots():
             elif p not in [r for r, _ in roots]:
                 roots.append((p, 'addons_path'))
     if major >= 19 and community not in [r for r, _ in roots] and os.path.isdir(community):
-        roots.append((community, 'addons_community_dir, auto-added by Odoo 19'))
+        roots.append((community, 'addons_community_dir, auto-added by Odoo 19+'))
     E['roots'] = roots
     names = ('__manifest__.py',) if major >= 19 else ('__manifest__.py', '__openerp__.py')
     for r, _ in roots:
@@ -558,9 +559,10 @@ def all_model_names():
                                  texts() and E['big'])))
 
 
-def core_file(transient=False):
+def core_file(node=':Model'):
     if E['major'] >= 19:
-        return os.path.join(E['odoo_root'], 'odoo', 'orm', 'models_transient.py' if transient else 'models.py')
+        name = {':TransientModel': 'models_transient.py', ':CachedModel': 'models_cached.py'}.get(node, 'models.py')
+        return os.path.join(E['odoo_root'], 'odoo', 'orm', name)
     return os.path.join(E['odoo_root'], 'odoo', 'models.py')
 
 
@@ -949,8 +951,8 @@ def reg_bases(model):
 def c3(node, memo, stack=()):
     """Python's C3 linearization over id(definition class), (path, name) (a plain class of that file used
     as a Python base, e.g. ResConfigModuleInstallationMixin in 18.0 base/models/res_config.py), 'model'
-    (a registry class) and ':Model' / ':TransientModel' / ':BaseModel' (the core classes; AbstractModel
-    is BaseModel)."""
+    (a registry class) and ':Model' / ':TransientModel' / ':CachedModel' / ':BaseModel' (the core classes;
+    AbstractModel is BaseModel)."""
     if node not in memo:
         if isinstance(node, (int, tuple)):
             path, cdef = (ID2C[node]['path'], ID2C[node]['node']) if isinstance(node, int) else \
@@ -958,13 +960,15 @@ def c3(node, memo, stack=()):
             defs, heads = {c['cls']: id(c) for c in CLS[path]}, []  # a model class base stays one node
             for b in [] if node in stack else base_names(cdef):
                 if b in KINDS:
-                    heads.append({'Model': ':Model', 'TransientModel': ':TransientModel'}.get(b, ':BaseModel'))
+                    heads.append({'Model': ':Model', 'TransientModel': ':TransientModel',
+                                  'CachedModel': ':CachedModel'}.get(b, ':BaseModel'))
                 elif b in PYCLS[path] and b != cdef.name:
                     heads.append(defs.get(b, (path, b)))
             if isinstance(node, int) and not any(isinstance(h, str) for h in heads):
                 heads.append(':BaseModel')
         elif node.startswith(':'):
-            heads = {':TransientModel': [':Model'], ':Model': [':BaseModel'], ':BaseModel': []}[node]
+            heads = {':TransientModel': [':Model'], ':CachedModel': [':Model'], ':Model': [':BaseModel'],
+                     ':BaseModel': []}[node]
         else:
             heads = [] if node in stack else reg_bases(node)
         seqs, out = [list(c3(h, memo, stack + (node,))) for h in heads] + [list(heads)], [node]
@@ -1025,7 +1029,7 @@ def cmd_method(model, method, module=None, show_all=False):
         elif isinstance(n, tuple):
             c = {'path': n[0], 'module': TEXT[n[0]][0], 'cls': n[1], 'node': PYCLS[n[0]][n[1]]}
         elif n.startswith(':'):
-            path = core_file(n == ':TransientModel')
+            path = core_file(n)
             if path not in trees:
                 trees[path] = ast.parse(read(path), path).body if os.path.isfile(path) else []
             node = next((x for x in trees[path] if isinstance(x, ast.ClassDef) and x.name == n[1:]), None)
@@ -1116,7 +1120,7 @@ def record_ids(mod, needle=None):
 def generated(mod, name):
     """(reason, source line) when Odoo creates MOD.NAME at install, else None. Rules of
     odoo/addons/base/models/ir_model.py (_reflect_models/_reflect_fields/_reflect_selections, same in
-    18.0 and 19.0), base/models/ir_module.py create(), odoo/modules/db.py create_categories() and
+    18.0, 19.0 and 20.0), base/models/ir_module.py create(), odoo/modules/db.py create_categories() and
     account/models/chart_template.py (account.<company id>_<chart template id>)."""
     irm = os.path.join(MODS['base'], 'models', 'ir_model.py')
     deps, tpl = closure(mod)[0], re.match(r'\d+_(.+)', name) if mod == 'account' else None
@@ -1141,7 +1145,7 @@ def generated(mod, name):
                 slug = '_'.join(x.lower() for x in parts[:k]).replace('&', 'and').replace(' ', '_')
                 if name == 'module_category_' + slug:
                     return "category '%s' of module %s's manifest" % ('/'.join(parts[:k]), m), core_line(
-                        r"xml_id = 'module_category_'", os.path.join(E['odoo_root'], 'odoo', 'modules', 'db.py'))
+                        r"xml_id = 'module_category_?'", os.path.join(E['odoo_root'], 'odoo', 'modules', 'db.py'))
     if mod == 'base' and name.startswith('module_') and name[7:] in MODS:
         return 'ir.module.module record of %s (every module in the roots)' % name[7:], core_line(
             r"'module_%s' % module.name", os.path.join(MODS['base'], 'models', 'ir_module.py'))

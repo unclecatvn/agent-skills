@@ -35,7 +35,7 @@ Repository này trang bị cho trợ lý ba thứ để chống lại những l�
 
 | Thành phần | Chức năng |
 | --- | --- |
-| **Gói tham chiếu Odoo** (16.0, 17.0, 18.0, 19.0) | Hướng dẫn theo từng phiên bản về model, field, view, OWL, security, controller, report, test, migration, bản dịch và hiệu năng, kèm file `api-highlights.md` liệt kê những gì không được dùng ở phiên bản đó. |
+| **Gói tham chiếu Odoo** (16.0, 17.0, 18.0, 19.0, 20.0) | Hướng dẫn theo từng phiên bản về model, field, view, OWL, security, controller, report, test, migration, bản dịch và hiệu năng, kèm file `api-highlights.md` liệt kê những gì không được dùng ở phiên bản đó. |
 | **Skill Odoo Workflow** | Quy trình trợ lý tuân theo cho mọi thay đổi Odoo: tìm runtime, trace source thật bằng script helper đi kèm, viết Context Brief mà mọi khẳng định đều có `file:line`, triển khai thay đổi nhỏ nhất, rồi chứng minh nó chạy được trên một database dùng xong bỏ. |
 | **Agent** | Một agent trace code và một agent review code có chấm điểm, dùng chung quy tắc về phiên bản và runtime. |
 
@@ -221,7 +221,7 @@ flowchart LR
 | **2. Context Brief** | Mỗi symbol mà thay đổi đụng tới là một dòng, mỗi dòng có đúng một trong các giá trị `file:line`, `NOT FOUND`, `UNCERTAIN: <thiếu gì>` hoặc `AMBIGUOUS: <các module>`. Không có `file:line` thì không viết code. Các quy tắc bao quát field bị định nghĩa lại, related path, `depends`, thứ tự override, xmlid được sinh tự động, magic field, điểm neo xpath, đa công ty, thay đổi schema và `sudo()`. |
 | **3. Kế hoạch** | Tối đa mười gạch đầu dòng; mỗi git repository bị đụng tới là một commit và một PR. |
 | **4. Triển khai** | Hook hẹp nhất, `super()` cộng phần thay đổi nhỏ nhất, `_inherit = 'model'`, file mới được khai báo trong manifest, đặt tên `_sudo`, chuỗi có thể dịch. |
-| **5. Definition of done** | [Các lệnh đã được kiểm chứng trên Odoo 18 và 19](skills/odoo-workflow/references/definition-of-done.md): cài và test trên `scratch_<module>`, dòng tổng kết test phải đếm được nhiều hơn 0 test, upgrade trên bản sao database khi có migration, không có file nào không được nạp, ACL và rule công ty, làm mới `.pot`/`.po` mà vẫn giữ tên file, linter của dự án, kiểm tra vệ sinh code cho từng repository, rồi xoá database scratch. |
+| **5. Definition of done** | [Các lệnh đã được kiểm chứng trên Odoo 18, 19 và 20](skills/odoo-workflow/references/definition-of-done.md): cài và test trên `scratch_<module>`, dòng tổng kết test phải đếm được nhiều hơn 0 test, upgrade trên bản sao database khi có migration, không có file nào không được nạp, ACL và rule công ty, làm mới `.pot`/`.po` mà vẫn giữ tên file, linter của dự án, kiểm tra vệ sinh code cho từng repository, rồi xoá database scratch. |
 | **6. Bàn giao** | Agent `odoo-code-review`, hoặc checklist của nó nếu agent chưa được cài. |
 
 Hai lối tắt giúp quy trình tương xứng với độ lớn công việc:
@@ -290,6 +290,7 @@ Hãy đòi bằng chứng: Brief, dòng tổng kết test, và những bước k
 | [Odoo 17.0](skills/odoo-17.0/) | Tài liệu tham chiếu phát triển và API highlights theo phiên bản. |
 | [Odoo 18.0](skills/odoo-18.0/) | Tài liệu tham chiếu phát triển và API highlights theo phiên bản. |
 | [Odoo 19.0](skills/odoo-19.0/) | Tài liệu tham chiếu phát triển và API highlights theo phiên bản. |
+| [Odoo 20.0](skills/odoo-20.0/) | Tài liệu tham chiếu phát triển, API highlights và những gì hỏng khi chuyển từ 19. |
 | [Odoo Workflow](skills/odoo-workflow/) | Quy trình trace trước cho mọi thay đổi Odoo: phát hiện runtime, trace helper, Context Brief có trích dẫn, và definition of done chạy trên database dùng xong bỏ. |
 | [Odoo Commit](skills/odoo-commit/) | Commit message theo chuẩn Odoo, stage file tường minh và chuẩn bị commit. |
 | [DTG Base](skills/dtg-base/) | Tham chiếu cho các tiện ích DTGBase: ngày tháng, múi giờ, batch, barcode, văn bản và file. |
@@ -312,10 +313,12 @@ report, testing, hiệu năng, transaction, migration, bản dịch, mixin, mani
 
 ## Phiên bản Odoo và runtime
 
-Cài gói khớp với dự án của bạn: **16.0, 17.0, 18.0 hoặc 19.0**. Workflow, helper của nó và các chỉnh
-sửa của bản phát hành này cho gói 18.0 và 19.0 đã được đối chiếu với source Odoo 18 và 19; các phần
-còn lại của các gói, đặc biệt là 16.0/17.0, được duy trì nhưng chưa được kiểm chứng lại toàn bộ với
-một bản checkout.
+Cài gói khớp với dự án của bạn: **16.0, 17.0, 18.0, 19.0 hoặc 20.0**. Workflow và helper của nó đã được
+đối chiếu với source Odoo 18, 19 và 20. Gói 20.0 được dựng từ gói 19.0 rồi sửa từng khẳng định theo
+Odoo 20.0 community (`81171d3e8`); Odoo 20 làm hỏng phần lớn addon 19 (`ir.access` thay
+`ir.model.access` và `ir.rule`, OWL 3, bỏ FontAwesome, bỏ `t-esc`), và `api-highlights.md` của gói liệt
+kê những gì cần đổi cùng script `odoo-bin upgrade_code` làm việc đó. Gói 16.0/17.0 được duy trì nhưng
+chưa được kiểm chứng lại toàn bộ với một bản checkout.
 
 Helper lấy nguồn đầu tiên tìm được trong danh sách:
 
@@ -403,7 +406,7 @@ Nếu bạn sửa helper, các lệnh grep hoặc workflow, hãy chạy thêm c�
 bản checkout bạn có:
 
 ```bash
-ODOO_ROOT_18=/path/to/odoo/18.0 ODOO_ROOT_19=/path/to/odoo/19.0 bash tests/test_odoo_trace.sh
+ODOO_ROOT_18=/path/to/odoo/18.0 ODOO_ROOT_19=/path/to/odoo/19.0 ODOO_ROOT_20=/path/to/odoo/20.0 bash tests/test_odoo_trace.sh
 ODOO_ROOT=/path/to/odoo/18.0 bash tests/odoo-workflow-greps.sh
 python3 tests/bench_odoo_workflow.py --odoo 18.0=/path/to/odoo/18.0 --odoo 19.0=/path/to/odoo/19.0
 ```

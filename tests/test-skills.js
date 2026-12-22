@@ -253,7 +253,7 @@ function validateTraceHelper() {
     return;
   }
   try {
-    const out = execSync(`bash ${JSON.stringify(script)}`, { encoding: "utf8", env: { ...process.env, ODOO_ROOT_18: "", ODOO_ROOT_19: "" } });
+    const out = execSync(`bash ${JSON.stringify(script)}`, { encoding: "utf8", env: { ...process.env, ODOO_ROOT_18: "", ODOO_ROOT_19: "", ODOO_ROOT_20: "" } });
     ok(`odoo_trace.py fixture checks pass (${out.trim().split("\n").pop()})`);
   } catch (e) {
     fail(`odoo_trace.py fixture checks failed:\n${(e.stdout || "") + (e.stderr || "")}`);
@@ -288,6 +288,7 @@ function validateVersionedTestingGuides() {
     "17.0": "from freezegun import freeze_time",
     "18.0": "from odoo.tests.common import freeze_time",
     "19.0": "from odoo.tests.common import freeze_time",
+    "20.0": "from odoo.tests.common import freeze_time",
   };
   const requiredPatterns = [
     /regression tests? for fixes|regression and error-path coverage/i,
@@ -322,6 +323,38 @@ function validateVersionedTestingGuides() {
   }
 }
 
+// Code samples in the Odoo 20 pack must not use what 20 removed. A sample may show the old form
+// only when it is marked as such: a BAD / WRONG / Before / old label, ❌, or an Odoo 16-19 version in
+// the block or the two lines above it (e.g. "**Odoo 17 and earlier**:").
+const ODOO20_REMOVED =
+  /ir\.model\.access|model=["']ir\.rule["']|\benv\[['"]ir\.rule['"]\]|check_access_rights\(|check_access_rule\(|_filter_access_rules\(|t-esc=|t-raw=|\bfa fa-|\buseState\b|static props\b|static defaultProps\b|\bget_param\(|\bset_param\(|_table_query|SingleTransactionCase|clear_cache\(|odoo\.osv|group_operator=|type="base64"|report_file|\.localize\(|date_delay|start_month|end_month|start_year|end_year|(?<![\w-])t-slot=|publicWidget|QUnit/;
+const OLD_FORM_LABEL = /\b(BAD|Bad|WRONG|Wrong|Before|before|old|Old|earlier)\b|Odoo 1[6-9]\b|1[6-9]\.0|❌/;
+
+function validateOdoo20Samples() {
+  const dir = path.join(ROOT, "skills", "odoo-20.0");
+  const files = [dir, path.join(dir, "references")].flatMap((d) =>
+    fs.readdirSync(d).filter((f) => f.endsWith(".md")).map((f) => path.join(d, f))
+  );
+  let hits = 0;
+  for (const file of files) {
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    let start = -1;
+    lines.forEach((line, i) => {
+      if (!/^\s*```/.test(line)) return;
+      if (start < 0) return void (start = i);
+      const context = lines.slice(Math.max(0, start - 2), i + 1).join("\n");
+      lines.slice(start, i + 1).forEach((l, k) => {
+        if (ODOO20_REMOVED.test(l) && !OLD_FORM_LABEL.test(context)) {
+          hits++;
+          fail(`${path.relative(ROOT, file)}:${start + k + 1}: removed in Odoo 20, in an unlabelled sample: ${l.trim()}`);
+        }
+      });
+      start = -1;
+    });
+  }
+  if (!hits) ok(`odoo-20.0 code samples use no API removed in 20 (${files.length} files)`);
+}
+
 function main() {
   console.log("Validating skills/");
   validateSkillDir(path.join(ROOT, "skills"), "skills");
@@ -349,6 +382,9 @@ function main() {
 
   console.log("\nValidating versioned testing guides");
   validateVersionedTestingGuides();
+
+  console.log("\nValidating Odoo 20 code samples");
+  validateOdoo20Samples();
 
   console.log("");
   if (errors.length > 0) {

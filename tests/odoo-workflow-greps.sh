@@ -29,7 +29,8 @@ inherits=$(v2 sale view_order_form)
 check "V2 finds sale_stock inheriting sale.view_order_form" "$inherits" 'sale_stock/views/sale_order_views\.xml'
 check "V2 finds sale_margin inheriting sale.view_order_form" "$inherits" 'sale_margin/views/sale_order_views\.xml'
 refute "V2 lists no view_order_form_* lookalike" "$inherits" 'view_order_form[a-z_]'
-check "V2 finds a QWeb template with a single-quoted inherit_id" "$(v2 website_sale product)" "inherit_id='website_sale\.product'"
+# 18/19: website_sale.product; 19/20: l10n_ar_website_sale inherits website_sale.product_price
+check "V2 finds a QWeb template with a single-quoted inherit_id" "$(v2 website_sale product; v2 website_sale product_price)" "inherit_id='website_sale\.product(_price)?'"
 if [ "$major" = 18 ]; then split=mail_bot; else split=hr; fi
 check "V2 finds the inherit_id split over two lines in mail_bot_hr" \
   "$(v2 $split res_users_view_form_preferences)" 'mail_bot_hr/views/res_users_views\.xml-[0-9]+-'
