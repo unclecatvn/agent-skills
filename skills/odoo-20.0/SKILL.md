@@ -76,36 +76,9 @@ upstream reference for conventions. Do not copy it into the project.
 - Python, recordsets, transactions, and translations: model, field, decorator,
   performance, transaction, and translation guides.
 
-## File Structure
-
-```
-skills/odoo-20.0/
-├── SKILL.md                          # This file - master index
-└── references/
-    ├── api-highlights.md             # Odoo 20 ruleset, read first
-    ├── odoo-20-actions-guide.md
-    ├── odoo-20-controller-guide.md
-    ├── odoo-20-data-guide.md
-    ├── odoo-20-decorator-guide.md
-    ├── odoo-20-development-guide.md
-    ├── odoo-20-field-guide.md
-    ├── odoo-20-manifest-guide.md
-    ├── odoo-20-migration-guide.md
-    ├── odoo-20-mixins-guide.md
-    ├── odoo-20-model-guide.md
-    ├── odoo-20-owl-guide.md
-    ├── odoo-20-performance-guide.md
-    ├── odoo-20-reports-guide.md
-    ├── odoo-20-security-guide.md
-    ├── odoo-20-testing-guide.md
-    ├── odoo-20-transaction-guide.md
-    ├── odoo-20-translation-guide.md
-    └── odoo-20-view-guide.md
-```
-
 ## Base Code Reference (Odoo 20)
 
-The guides were checked against Odoo 20.0 community commit `81171d3e8` (2026-12-15):
+Where to look in the Odoo source:
 
 - `odoo/orm/models.py`, `odoo/orm/fields*.py`, `odoo/orm/domains.py` - ORM, fields, `Domain`
 - `odoo/orm/cache.py`, `odoo/orm/models_cached.py` - `ormcache`, `CachedModel`

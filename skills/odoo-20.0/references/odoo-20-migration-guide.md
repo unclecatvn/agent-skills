@@ -1,7 +1,5 @@
 # Odoo 20 Migration Guide
 
-Guide for migrating modules to Odoo 20: porting an Odoo 19 addon, and writing migration scripts and hooks.
-
 ## Table of Contents
 - [Migrating from Odoo 19 to 20](#migrating-from-odoo-19-to-20)
 - [Business Addons: Renamed and Removed](#business-addons-renamed-and-removed)
@@ -10,7 +8,6 @@ Guide for migrating modules to Odoo 20: porting an Odoo 19 addon, and writing mi
 - [Migration Scripts](#migration-scripts)
 - [Module Hooks](#module-hooks)
 - [Common Migrations](#common-migrations)
-- [Testing Migrations](#testing-migrations)
 
 ---
 
@@ -74,9 +71,8 @@ of `upgrade_code` scripts (not repeated here).
 ## Business Addons: Renamed and Removed
 
 `upgrade_code` does not touch any of this. A missing module in `depends` blocks the install; a
-missing model or field fails when the registry or the view loads. The list was built by comparing
-the model definitions of 19.0 and 20.0 community (`l10n_*` left out) and is not exhaustive:
-check any name you use with `odoo_trace.py` from the `odoo-workflow` skill.
+missing model or field fails when the registry or the view loads. The list is not exhaustive
+(`l10n_*` is left out): check any name you use with `odoo_trace.py` from the `odoo-workflow` skill.
 
 ### Modules
 
@@ -357,7 +353,6 @@ scripts for upgrades.
 
 ## Migration Checklist
 
-- [ ] Review Odoo 20 changelog
 - [ ] Set `__manifest__.py` version to `20.0.x.y.z`
 - [ ] Update dependencies (modules merged or removed in 20) and renamed models / fields
 - [ ] Convert access rights to `security/ir.access.csv` and list it in `data`
@@ -371,35 +366,11 @@ scripts for upgrades.
 - [ ] Update field aggregators
 - [ ] Update SQL queries to use `odoo.tools.SQL`
 - [ ] Run migration scripts
-- [ ] Test all functionality
-- [ ] Update documentation
-
----
-
-## Testing Migrations
-
-### Test Migration Script
-
-```python
-from odoo.tests import TransactionCase
-
-class TestMigration(TransactionCase):
-    def test_migration(self):
-        # Test migration script
-        pass
-```
-
-### Manual Testing
-
-1. Install previous version with sample data
-2. Update to Odoo 20
-3. Verify all data migrated correctly
-4. Test all features
+- [ ] Upgrade a copy of the database and run the module tests
 
 ---
 
 ## References
 
-- Odoo 20 changelog
 - [api-highlights.md](./api-highlights.md)
 - Source: `odoo/modules/migration.py`, `odoo/modules/module.py`, `odoo/cli/upgrade_code.py`, `odoo/upgrade_code/`

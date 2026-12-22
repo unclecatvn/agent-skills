@@ -19,8 +19,6 @@
   keys with the module name; avoid generic `default_<field>` keys because they
   can leak into nested creates on unrelated models.
 
-Guide for working with Odoo 20 ORM, recordsets, CRUD operations, and domain filters.
-
 ## Table of Contents
 
 - [Models](#models)
@@ -751,7 +749,7 @@ class MyConfig(models.Model):
   (it signals all workers at commit: use sparingly). `registry.clear_cache()` no longer exists.
 - For a small, rarely written table whose fields are read often, inherit `models.CachedModel` and
   set `_cached_data_fields` (and optionally `_cached_data_domain`); the listed fields must not
-  depend on other models or the context. Translated fields are allowed since December 2026 (the
+  depend on other models or the context. Translated fields are allowed (the
   entry holds every language); older 20.0 checkouts forbid them. `get_all()` returns the cached
   records without applying access rows or `active_test`: only call it when every user may see them
   all. `res.currency`, `res.company`, `res.lang`, `res.country`, `website` and `uom.uom` use it, so

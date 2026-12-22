@@ -7,8 +7,6 @@ overrides and calling `super()` where the parent behavior remains relevant.
 Name controller files after the served model or feature (for example,
 `controllers/my_model.py`), never a catch-all `my_controller.py`.
 
-Guide for creating HTTP controllers and routes in Odoo 20.
-
 ## Table of Contents
 
 - [Controllers](#controllers)
@@ -354,7 +352,7 @@ The auto-installed `rpc` addon serves the external API:
 | `/xmlrpc`, `/xmlrpc/2/<service>` | Deprecated like `/jsonrpc` |
 | `/web/version`, `/json/version` | Version information, no authentication |
 
-**Read-only API keys** (20.0 since December 2026). A key created with "Create Read-only API Key", or
+**Read-only API keys** (not in older 20.0 checkouts). A key created with "Create Read-only API Key", or
 `self.env['res.users.apikeys']._generate(scope, name, expiration_date, readonly=True)`, starts with
 `ro_`. Every request that carries it runs on a read-only cursor, whatever the route or method
 declares, and a write fails instead of being retried. `odoo.tools.api_key.is_readonly_api_key(key)`
@@ -439,4 +437,4 @@ def webhook(self):
 
 ## References
 
-- Source: Odoo 20 source: `odoo/http/` (`routing_map.py`, `requestlib.py`, `session.py`, `response.py`, `dispatcher.py`) and `addons/rpc/controllers/`
+- Source: `odoo/http/` (`routing_map.py`, `requestlib.py`, `session.py`, `response.py`, `dispatcher.py`) and `addons/rpc/controllers/`

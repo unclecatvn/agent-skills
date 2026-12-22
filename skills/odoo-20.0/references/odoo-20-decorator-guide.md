@@ -9,8 +9,6 @@
 - Use `@api.ondelete(at_uninstall=False)` for deletion validation; do not use
   onchange methods to perform persistence or business-side effects.
 
-Guide for using `@api` decorators in Odoo 20: computed fields, validation, onchange, and more.
-
 ## Table of Contents
 
 - [Method Decorators](#method-decorators)

@@ -7,8 +7,6 @@
 - Use explicit `list,form` view modes and stable descriptive XML IDs; keep the
   action's target model and binding fields together.
 
-Guide for working with Odoo 20 actions (`ir.actions.*`), scheduled jobs (cron), and action bindings.
-
 ## Table of Contents
 - [Action Types](#action-types)
 - [Window Actions](#window-actions)

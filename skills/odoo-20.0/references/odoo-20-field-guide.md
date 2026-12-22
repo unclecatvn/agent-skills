@@ -9,8 +9,6 @@
   ignored with a warning) and avoid storing a computed field unless it is searched,
   grouped, or needed for performance.
 
-Guide for defining fields in Odoo 20: field types, parameters, computed fields, and relational fields.
-
 ## Table of Contents
 - [Field Types](#field-types)
 - [Basic Fields](#basic-fields)
@@ -198,8 +196,8 @@ extending one without `ondelete` fails when the registry loads.
 **Sorting.** `order` and `groupby` follow the declaration order of the keys, through an
 `array_position(...)` expression that no index can serve. `order_by_key=True` sorts on the
 stored key instead, so an index works again: use it on large tables with keys that already
-sort well (`'0'`, `'1'`, `'2'`), as `crm.lead.priority` does. Added to 20.0 in December 2026;
-older 20.0 checkouts warn about an unknown parameter.
+sort well (`'0'`, `'1'`, `'2'`), as `crm.lead.priority` does. Older
+20.0 checkouts warn about an unknown parameter.
 
 ### Properties
 

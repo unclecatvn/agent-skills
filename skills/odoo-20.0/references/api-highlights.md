@@ -7,8 +7,7 @@ description: Version-distinguishing API patterns for Odoo 20. Read this when the
 
 Use this file as the version-specific ruleset when the resolved Odoo version is `20.0`. It supplements, not
 replaces, the general review checklist. Everything from 19 applies unless noted below. Paths are relative
-to the Odoo 20.0 source; checked against community commit `81171d3e8`
-(2026-12-15). Items marked *Dec 2026* are missing from older 20.0 checkouts.
+to the Odoo 20.0 source. Items marked *recent* are missing from older 20.0 checkouts.
 
 Odoo 20 is a large break from 19: a 19 addon usually fails to install (access rights) and its JavaScript
 fails to load (OWL 3). Several changes are silent: the module installs and renders the wrong thing.
@@ -48,7 +47,7 @@ fails to load (OWL 3). Several changes are silent: the module installs and rende
   submodules (`odoo/http/__init__.py`). `Request` is in `odoo.http.requestlib`, `Stream` and
   `content_disposition` in `odoo.http.stream`, `Session` and `authenticate()` / `logout()` in
   `odoo.http.session`.
-- **Read-only API keys** (*Dec 2026*): a key starting with `ro_` runs every request on a read-only cursor;
+- **Read-only API keys** (*recent*): a key starting with `ro_` runs every request on a read-only cursor;
   a write fails.
 - **`ir.config_parameter`**: `get_param` / `set_param` are gone. Use `get_str`, `get_int`, `get_float`,
   `get_bool` and `set_str`, `set_int`, `set_float`, `set_bool`
@@ -60,7 +59,7 @@ fails to load (OWL 3). Several changes are silent: the module installs and rende
   (`odoo/orm/environments.py:835`). `ormcache(skiparg=...)` is silently ignored. New model attributes
   `_clear_cache_name` / `_clear_cache_on_fields`, and `models.CachedModel` (`odoo/orm/models_cached.py`)
   for small, rarely written tables (`res.company`, `res.currency`, `res.lang`, `res.country`, `uom.uom`,
-  `website`). Its cached fields may be translated (*Dec 2026*).
+  `website`). Its cached fields may be translated (*recent*).
 - **Binary fields** hold `BinaryValue`. Writing `bytes` raises `TypeError` (`odoo/orm/fields_binary.py:112`):
   write a base64 `str` or a `BinaryValue`. `ir.attachment.datas` is gone; use `raw` (bytes) or `db_datas`.
 - **SQL views**: `_table_query` is gone; override the property `_table_sql` returning `SQL`
@@ -72,7 +71,7 @@ fails to load (OWL 3). Several changes are silent: the module installs and rende
 - **Domains**: `'<>'`, `'=='` and upper-case operators are no longer normalised; write `'!='`, `'='`.
 - **Fields**: `group_operator=` is ignored with a warning (use `aggregator=`); `Char(size=)` no longer
   truncates; a `name` Char gets a `" (copy)"` suffix on `copy()`. New: `compute_sql=`, `init_storage=`,
-  callable `copy=`, `Selection(order_by_key=True)` (*Dec 2026*: sort on the stored key so an index applies).
+  callable `copy=`, `Selection(order_by_key=True)` (*recent*: sort on the stored key so an index applies).
 - **`res.users`**: `SELF_READABLE_FIELDS` / `SELF_WRITEABLE_FIELDS` are gone; declare a field with
   `user_writeable=True` to let users write it on their own record
   (`odoo/addons/base/models/res_users.py`).

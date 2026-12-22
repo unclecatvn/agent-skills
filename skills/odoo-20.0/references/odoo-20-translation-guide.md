@@ -9,8 +9,6 @@
 - Keep technical identifiers and markup outside translatable strings unless
   they are part of the user-visible message.
 
-Guide for adding translations and localization in Odoo 20: Python, JavaScript, and QWeb templates.
-
 ## Table of Contents
 
 - [Translation Overview](#translation-overview)
@@ -360,23 +358,3 @@ When adding translatable content to an Odoo 20 module:
 - [ ] Every shipped locale has a `.po` in `i18n/` refreshed from that `.pot` (`msgmerge --quiet --update --no-fuzzy-matching --backup=none <lang>.po <module>.pot`, or re-export with `<module> -l <iso_code>`); fuzzy entries are loaded as real translations
 - [ ] Dynamic content uses `%(name)s` placeholders passed as arguments, never f-strings / `+` / `%` after the lookup
 - [ ] Tests cover at least one non-`en_US` language switch
-
----
-
-## Common Translation Terms
-
-| English | French      | German     | Spanish  |
-| ------- | ----------- | ---------- | -------- |
-| Save    | Enregistrer | Speichern  | Guardar  |
-| Cancel  | Annuler     | Abbrechen  | Cancelar |
-| Delete  | Supprimer   | Löschen    | Eliminar |
-| Edit    | Modifier    | Bearbeiten | Editar   |
-| Create  | Créer       | Erstellen  | Crear    |
-| Search  | Rechercher  | Suchen     | Buscar   |
-
----
-
-## References
-
-- Odoo 20 translation documentation
-- GNU gettext documentation

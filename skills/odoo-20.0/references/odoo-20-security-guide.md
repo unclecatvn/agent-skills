@@ -15,8 +15,6 @@
   (`record.sudo().write(vals)`) needs no variable. Never return a `_sudo` recordset
   from a public method or keep it on `self`.
 
-Guide for Odoo 20 security: `ir.access`, groups, field permissions, and security pitfalls.
-
 ## Table of Contents
 
 - [Security Overview](#security-overview)
@@ -312,9 +310,9 @@ odoo-bin upgrade_code --script 19.4-00-ir-access --addons-path=<core addons>,<cu
 - It builds `security/ir.access.csv` from `ir.model.access.csv` and `ir.rule` records, merges
   each ACL with the rules of an implied group into one row, keeps global rules as
   group-less restrictions, edits the manifest and removes the old files and rule records.
-- Update the core checkout first. Until December 2026 the script turned an ACL without group into one
-  row for everyone and ignored the record rules of internal, portal and public users, so they got more
-  access than before. It now splits such a row per user type and drops redundant rows. Review every
+- Update the core checkout first. An older script turns an ACL without group into one
+  row for everyone and ignores the record rules of internal, portal and public users, so they get more
+  access than before. The current one splits such a row per user type. Review every
   `base.group_everyone` row, whatever the version.
 - Review every WARNING: partially handled rows and orphan group rules (a rule with no
   matching ACL operations is dropped) need a manual fix.

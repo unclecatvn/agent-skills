@@ -6,8 +6,6 @@ Use singular, descriptive module names and model-oriented filenames. Keep
 Python, XML, JS, CSS, and SCSS concise and purpose-specific; Odoo 20 runtime
 behavior and established addon style take precedence over a style-only rewrite.
 
-Guide for developing Odoo 20 modules: creating modules, manifest, structure, and common patterns.
-
 ## Table of Contents
 - [Module Structure](#module-structure)
 - [Creating a Module](#creating-a-module)
@@ -630,9 +628,3 @@ class MyModel(models.Model):
 
 For custom logic override `_search_display_name(self, operator, value)` and extend the
 domain returned by `super()`.
-
----
-
-## References
-
-- Based on Odoo 20 best practices

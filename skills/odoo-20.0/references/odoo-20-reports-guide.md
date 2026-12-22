@@ -4,8 +4,6 @@
 
 Use focused report/template filenames and stable descriptive XML IDs.
 
-Guide for creating QWeb reports in Odoo 20: PDF/HTML reports, templates, and paper formats.
-
 ## Table of Contents
 
 - [Report Basics](#report-basics)

@@ -4,37 +4,6 @@ This file provides guidance to AI agents when working with Odoo 20 code in this 
 
 > **For setup instructions with different AI IDEs, see [AGENTS.md](./AGENTS.md)**
 
-## Documentation Structure
-
-The `skills/odoo-20.0/references/` directory contains modular guides for Odoo 20 development:
-
-```
-skills/odoo-20.0/
-├── SKILL.md                       # Master index
-├── references/                    # Development guides (18 files + api-highlights)
-│   ├── api-highlights.md            # Odoo 20 ruleset: read first
-│   ├── odoo-20-actions-guide.md     # ir.actions.*, cron, bindings
-│   ├── odoo-20-controller-guide.md  # odoo.http package, routes, RPC
-│   ├── odoo-20-data-guide.md        # XML/CSV data files, records
-│   ├── odoo-20-decorator-guide.md   # @api decorators
-│   ├── odoo-20-development-guide.md # Module layout, wizards (overview)
-│   ├── odoo-20-field-guide.md       # Field types, parameters
-│   ├── odoo-20-manifest-guide.md    # __manifest__.py reference
-│   ├── odoo-20-mixins-guide.md      # mail.thread, tracking, activities
-│   ├── odoo-20-model-guide.md       # ORM, CRUD, search, Domain
-│   ├── odoo-20-migration-guide.md   # Porting from 19, upgrade_code, scripts
-│   ├── odoo-20-owl-guide.md         # OWL 3 components, plugins
-│   ├── odoo-20-performance-guide.md # N+1 prevention, caches
-│   ├── odoo-20-reports-guide.md     # QWeb reports, PDF/HTML
-│   ├── odoo-20-security-guide.md    # ir.access, groups, sudo
-│   ├── odoo-20-testing-guide.md     # Test classes, tags, tours
-│   ├── odoo-20-transaction-guide.md # Savepoints, errors
-│   ├── odoo-20-translation-guide.md # Translations, i18n
-│   └── odoo-20-view-guide.md        # XML views, QWeb, icons
-├── CLAUDE.md                      # This file
-└── AGENTS.md                      # AI agents setup
-```
-
 ## Which Guide to Use
 
 | Task                                  | Guide                                     |
@@ -209,7 +178,7 @@ my_module/
 
 ## Base Code Reference
 
-The guides are based on Odoo 20.0 source code (community commit `81171d3e8`, 2026-12-15):
+Where to look in the Odoo source:
 
 - `odoo/orm/models.py`, `odoo/orm/fields*.py`, `odoo/orm/domains.py` - ORM, fields, domains
 - `odoo/orm/cache.py`, `odoo/orm/models_cached.py` - caches

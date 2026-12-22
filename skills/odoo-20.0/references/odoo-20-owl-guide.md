@@ -1,6 +1,6 @@
 # Odoo 20 OWL Guide
 
-Guide for building OWL components in Odoo 20. Odoo 20 ships OWL `3.0.0-beta.2`
+Odoo 20 ships OWL `3.0.0-beta.2`
 (`addons/web/static/lib/owl/owl.js`). Write native OWL 3 in new code. Short paths below are
 relative to `addons/web/static/src/`.
 
@@ -747,7 +747,7 @@ later `await` in `this.waitFor(promise)` so nothing runs after the interaction i
 ## Custom Views
 
 `js_class` on the arch selects an entry of `views`. Spread the base view and replace only the parts
-you change; modelled on `addons/crm/static/src/views/crm_list/crm_list_view.js`:
+you change (core example: `addons/crm/static/src/views/crm_list/crm_list_view.js`):
 
 ```javascript
 import { usePlugin } from "@odoo/owl";
@@ -857,7 +857,7 @@ it, and a returned action runs next. Python methods return the ready-made ones
 ## Bus Messages
 
 Python sends with `record._bus_send("my_module/progress", payload)` (see the mixins guide). The
-client subscribes in a plugin, modelled on `addons/bus/static/src/simple_notification_plugin.js`:
+client subscribes in a plugin (core example: `addons/bus/static/src/simple_notification_plugin.js`):
 
 ```javascript
 import { onWillDestroy, Plugin, signal, usePlugin } from "@odoo/owl";

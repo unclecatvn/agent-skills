@@ -4,8 +4,6 @@
 
 Load security before views and actions before menus; use focused model-based filenames.
 
-Guide for configuring `__manifest__.py` in Odoo 20 modules.
-
 ## Table of Contents
 - [Manifest File](#manifest-file)
 - [Required Fields](#required-fields)
@@ -395,4 +393,4 @@ This module adds awesome functionality to Odoo.
 
 ## References
 
-- Source: Odoo 20 source: `odoo/modules/module.py` (`_DEFAULT_MANIFEST`, `adapt_version`), `odoo/modules/loading.py`
+- Source: `odoo/modules/module.py` (`_DEFAULT_MANIFEST`, `adapt_version`), `odoo/modules/loading.py`

@@ -7,8 +7,6 @@
 - Use `<list>` and `list,form` in normal Odoo 20 examples. Keep field order
   task-oriented and use direct modifier expressions rather than `attrs`.
 
-Guide for creating views in Odoo 20: list, form, search, kanban, calendar, graph, pivot, and QWeb templates.
-
 ## Table of Contents
 
 - [View Types](#view-types)
@@ -838,7 +836,3 @@ available as `<t t-out="0"/>`. `t-call` must be on a `<t>` element.
     <p>Body, rendered in the callee with t-out="0"</p>
 </t>
 ```
-
-## References
-
-- Odoo 20 official documentation

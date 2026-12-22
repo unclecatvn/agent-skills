@@ -44,15 +44,11 @@ fingerprints:
   rule_id: RP1
   file: odoo-19.0/AGENTS.md
   reason: Accepted finding (auto-generated baseline)
-- hash: sha256:82736398b76f3a549e313dcfe6829c5564febe8dd26ae7e563ecb4b5f38cb9cb
+- hash: sha256:c540a46a14dedb2463a5afd36125d8805d0516b70ef968d0f2c9a920d7ab1aa8
   rule_id: RP1
   file: odoo-20.0/AGENTS.md
   reason: Install instructions (npx skills add) in the pack setup guide, same text as the 16-19 packs; documentation, nothing runs.
-- hash: sha256:6b9f0036febaf3ed4d5b0c76eb5f975efcf54034790515e923e8c872dd0ceec9
-  rule_id: RP1
-  file: odoo-20.0/AGENTS.md
-  reason: Install instructions (npx skills add) in the pack setup guide, same text as the 16-19 packs; documentation, nothing runs.
-- hash: sha256:6f41d757e50d4b3ac1b5a2cbe99e2c2392519490c49d017c8d9bd9a149ebfe95
+- hash: sha256:01b81dbd2995097cafb774fed26c080ad75d2d8505830061517f773f4ff74375
   rule_id: RP1
   file: odoo-20.0/AGENTS.md
   reason: Install instructions (npx skills add) in the pack setup guide, same text as the 16-19 packs; documentation, nothing runs.
@@ -84,7 +80,7 @@ fingerprints:
   rule_id: MP3
   file: odoo-19.0/references/odoo-19-testing-guide.md
   reason: Accepted finding (auto-generated baseline)
-- hash: sha256:1810311e6af173677c258a0062b6bbc63b0921a26234be11c9dbf75dd5ab3538
+- hash: sha256:ed4a2a4ee8c04ac0f7a1cb9598e07f0f95a4d693ceabd2a398d590d5eec1ee31
   rule_id: MP3
   file: odoo-20.0/references/odoo-20-testing-guide.md
   reason: Odoo test documentation (database state between tests), not agent memory.
@@ -116,11 +112,7 @@ fingerprints:
   rule_id: PE3
   file: odoo-19.0/references/odoo-19-model-guide.md
   reason: Accepted finding (auto-generated baseline)
-- hash: sha256:4eba23b99e0dcbfc8e7496d5b7134a4f0511735ef487d73e3533a4045f70bb44
-  rule_id: PE2
-  file: odoo-20.0/CLAUDE.md
-  reason: Odoo ORM recordset.sudo(), not the shell sudo command.
-- hash: sha256:0ae1330b9a89d5565bc4c208f28e7408432574c8d3d065d998fe4ac5e9052bb5
+- hash: sha256:0c9a3bcd4cde83d4d10e4fdd11463d4f46fdd5ca5afa65cfb3def436e094679c
   rule_id: PE3
   file: odoo-20.0/references/odoo-20-model-guide.md
   reason: Odoo self.env / portal access tokens in examples; no credential files are read.
@@ -400,11 +392,11 @@ fingerprints:
   rule_id: P2
   file: odoo-19.0/references/odoo-19-reports-guide.md
   reason: Accepted finding (auto-generated baseline)
-- hash: sha256:e28a201aa9c58c27dc627477f9132128cd831273fe7a6cc6a9b5c7091804aa39
+- hash: sha256:8dfb9416724c109d250234d6e2018b97c97bcbd20b93d5501c707c4d101bcca0
   rule_id: P1
   file: odoo-20.0/references/odoo-20-performance-guide.md
   reason: Odoo developer mode (?debug=1) in a profiling how-to, not an instruction override.
-- hash: sha256:741517c6886d2fa7932f6edc5f6d027ba454d1cf49404d131f6227b5f0d93726
+- hash: sha256:9beb152ce49a32f2449545b874fe3875d4afb1cd0574e1096463a5036b8ee018
   rule_id: P2
   file: odoo-20.0/references/odoo-20-reports-guide.md
   reason: XML comments in an Odoo QWeb example, not hidden instructions.

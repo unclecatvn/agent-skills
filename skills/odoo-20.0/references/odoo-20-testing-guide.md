@@ -1,7 +1,5 @@
 # Odoo 20 Testing Guide
 
-Guide for testing Odoo 20: Python unit tests, JS tests, and tours (integration tests).
-
 ## Table of Contents
 - [Test Types](#test-types)
 - [Python Tests](#python-tests)
@@ -663,4 +661,4 @@ odoo-bin --screencasts /tmp/screencasts
 
 ## References
 
-- Source: Odoo 20 source: `odoo/tests/common.py`, `odoo/tests/loader.py`, `addons/web_tour/static/src/`
+- Source: `odoo/tests/common.py`, `odoo/tests/loader.py`, `addons/web_tour/static/src/`

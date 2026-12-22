@@ -10,8 +10,6 @@
 - Prefer a savepoint for recoverable database errors. Catch only exceptions
   that can be handled; re-raise unexpected failures.
 
-Guide for handling database transactions in Odoo 20: errors, savepoints, and serialization failures.
-
 ## Table of Contents
 - [Transaction Overview](#transaction-overview)
 - [Database Errors](#database-errors)
@@ -277,10 +275,3 @@ def bulk_process(self, records):
         except (ValidationError, UserError) as error:
             _logger.warning("Failed: %s", error)
 ```
-
----
-
-## References
-
-- PostgreSQL documentation on transactions
-- Odoo 20 ORM documentation

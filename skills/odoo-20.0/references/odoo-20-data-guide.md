@@ -8,8 +8,6 @@
   records in dependency order, and use `noupdate="1"` only for data that must
   not be overwritten on upgrade.
 
-Guide for working with Odoo 20 data files (XML and CSV), records, and shortcuts.
-
 ## Table of Contents
 
 - [XML Data Files Structure](#xml-data-files-structure)

@@ -4,8 +4,6 @@
 
 Prefer batch-aware ORM operations; do not commit Odoo's ambient transaction (the exception is a cron batch, which commits through `_commit_progress`).
 
-Guide for optimizing Odoo 20 code: preventing N+1 queries, reducing database queries, and using profiler.
-
 ## Table of Contents
 
 - [Profiling](#profiling)
@@ -368,7 +366,7 @@ commit, so call it sparingly, or let the model do it with `_clear_cache_name` /
   (`'self.env.context.get("lang")'`), not in the body.
 - For small, rarely written tables read everywhere, inherit `models.CachedModel` and list
   `_cached_data_fields` instead of hand-rolling a cache. `browse()`, `exists()` and reads of these fields
-  then cost no query, translated fields included (since December 2026).
+  then cost no query, translated fields included.
 
 ### Read-only Cursors
 

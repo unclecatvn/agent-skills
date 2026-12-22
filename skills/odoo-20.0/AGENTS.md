@@ -24,37 +24,6 @@ Configure once in Cursor settings:
 
 ---
 
-## Documentation Structure
-
-```
-skills/odoo-20.0/
-├── SKILL.md                       # Master index (all agents)
-├── references/                    # Development guides (18 files + api-highlights)
-│   ├── api-highlights.md            # Odoo 20 ruleset: read first
-│   ├── odoo-20-actions-guide.md     # ir.actions.*, cron, bindings
-│   ├── odoo-20-controller-guide.md  # HTTP, routing, controllers
-│   ├── odoo-20-data-guide.md        # XML/CSV data files, records
-│   ├── odoo-20-decorator-guide.md   # @api decorators
-│   ├── odoo-20-development-guide.md # Manifest, wizards (overview)
-│   ├── odoo-20-field-guide.md       # Field types, parameters
-│   ├── odoo-20-manifest-guide.md    # __manifest__.py reference
-│   ├── odoo-20-mixins-guide.md      # mail.thread, activities, etc.
-│   ├── odoo-20-model-guide.md       # ORM, CRUD, search, domain
-│   ├── odoo-20-migration-guide.md   # Migration scripts, hooks
-│   ├── odoo-20-owl-guide.md         # OWL components, services
-│   ├── odoo-20-performance-guide.md # N+1 prevention, optimization
-│   ├── odoo-20-reports-guide.md     # QWeb reports, PDF/HTML
-│   ├── odoo-20-security-guide.md    # ACL, record rules, security
-│   ├── odoo-20-testing-guide.md     # Test classes, decorators
-│   ├── odoo-20-transaction-guide.md # Savepoints, errors
-│   ├── odoo-20-translation-guide.md # Translations, i18n
-│   └── odoo-20-view-guide.md        # XML views, QWeb
-├── CLAUDE.md                      # Claude Code specific
-└── AGENTS.md                      # THIS FILE - setup guide
-```
-
----
-
 ## Guide Reference
 
 | File | Purpose | When to Use |
@@ -69,11 +38,11 @@ skills/odoo-20.0/
 | `references/odoo-20-manifest-guide.md` | __manifest__.py reference | Configuring module manifest |
 | `references/odoo-20-mixins-guide.md` | mail.thread, activities, mixins | Adding messaging, activities |
 | `references/odoo-20-model-guide.md` | ORM methods, CRUD, domains | Writing model methods |
-| `references/odoo-20-migration-guide.md` | Migration scripts, hooks | Upgrading modules |
-| `references/odoo-20-owl-guide.md` | OWL components, hooks, services | Building OWL UI |
+| `references/odoo-20-migration-guide.md` | Porting from 19, migration scripts | Upgrading modules |
+| `references/odoo-20-owl-guide.md` | OWL 3 components, hooks, plugins | Building OWL UI |
 | `references/odoo-20-performance-guide.md` | Performance optimization | Fixing slow code |
 | `references/odoo-20-reports-guide.md` | QWeb reports, templates | Creating reports |
-| `references/odoo-20-security-guide.md` | ACL, record rules, security | Configuring security |
+| `references/odoo-20-security-guide.md` | `ir.access`, groups, field access | Configuring security |
 | `references/odoo-20-testing-guide.md` | Test classes, decorators, mocking | Writing tests |
 | `references/odoo-20-transaction-guide.md` | Database transactions, error handling | Savepoints, UniqueViolation |
 | `references/odoo-20-translation-guide.md` | Translations, localization, i18n | Adding translations |
@@ -85,14 +54,7 @@ skills/odoo-20.0/
 
 ### Cursor IDE
 
-| Setting | Value |
-|---------|-------|
-| Source | Git Repository |
-| URL | `git@github.com:unclecatvn/agent-skills.git` |
-| Branch | `main` |
-| Subfolder | `skills/odoo-20.0/` |
-
-**Globs patterns used by Cursor:**
+Globs patterns used by Cursor:
 
 | File | globs Pattern |
 |------|---------------|
@@ -117,11 +79,6 @@ skills/odoo-20.0/
 | `references/odoo-20-view-guide.md` | `**/views/**/*.xml` |
 
 ### Claude Code
-
-```bash
-# Install via skills.sh
-npx skills add unclecatvn/agent-skills
-```
 
 Claude Code reads:
 - `CLAUDE.md` - Project overview and quick reference
@@ -191,11 +148,3 @@ in `<odoo_root>/skills/` (`odoo-guidelines`, `odoo-web-guidelines`,
   and external IDs.
 - Use the model, field, decorator, performance, transaction, and translation
   guides for Python, recordsets, context, database work, and i18n.
-
----
-
-## Repository
-
-**URL**: `git@github.com:unclecatvn/agent-skills.git`
-**Branch**: `main`
-**License**: MIT

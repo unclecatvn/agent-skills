@@ -1,7 +1,5 @@
 # Odoo 20 Mixins Guide
 
-Guide for using Odoo 20 mixins: mail.thread, activities, email aliases, and other useful mixins.
-
 ## Table of Contents
 - [Messaging Features](#messaging-features)
 - [Activities](#activities)
