@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-plugin.json",
   "name": "agent-skills",
-  "version": "1.0.20",
-  "description": "Skills and agents for Odoo 16-19 development",
+  "version": "1.0.21",
+  "description": "Skills and agents for Odoo 16-20 development",
   "author": {
     "name": "UncleCat",
     "url": "https://github.com/unclecatvn"

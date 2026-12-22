@@ -5,7 +5,7 @@ Read this before reporting an Odoo change as done. Placeholders: `<python>`, `<o
 is the module changed; `<tmp>` is a scratch directory outside the repository. Write every value
 out in full in each command - shell variables do not survive between tool calls. `odoo-bin`
 below means `<python> <odoo_root>/odoo-bin`; give `odoo_trace` the same flags the `env` call
-needed. The commands below were run on 18 and 19; 16/17 forms are unverified unless the pack
+needed. The commands below were run on 18, 19 and 20; 16/17 forms are unverified unless the pack
 says otherwise.
 
 ## 1. Install and test on one throwaway database
@@ -13,11 +13,14 @@ says otherwise.
 ```bash
 odoo-bin -c <conf> -d scratch_<module> -i <module> --test-tags /<module> --http-port=<free_port> --workers=0 --max-cron-threads=0 --stop-after-init > <tmp>/<module>-install.log 2>&1; echo "exit=$?"
 grep -E " (ERROR|CRITICAL) |failed, [0-9]+ error\(s\) of [0-9]+ tests" <tmp>/<module>-install.log
-grep -E " WARNING " <tmp>/<module>-install.log | grep -E "<module>|odoo\.schema|access rules"
+grep -E " WARNING " <tmp>/<module>-install.log | grep -E "<module>|odoo\.schema|access rules|data-icon|websocket-client"
 ```
 
-- `--test-tags /<module>` turns tests on by itself (18 and 19) and runs the module's standard
-  tests, at install and post install.
+- `--test-tags /<module>` turns tests on by itself (18-20) and runs the module's standard
+  tests, at install and post install (20 defaults to post install). On 20 it also runs the
+  module's hoot (JS) tests through `web`'s `WebSuite` / `MobileWebSuite`; they need Chrome and
+  the Python package `websocket-client`, and without it they are skipped with a
+  `websocket-client module is not installed` WARNING yet still counted in the summary.
 - A test run always starts the HTTP server, `--no-http` or not. `<free_port>` is one where
   `lsof -nP -iTCP:<free_port> -sTCP:LISTEN` prints nothing. On a taken port (a dev server on
   8069) the run ends with `Address already in use` and `exit=1`, with no log line to grep.
@@ -25,12 +28,15 @@ grep -E " WARNING " <tmp>/<module>-install.log | grep -E "<module>|odoo\.schema|
   is logged.
 - Done means: `exit=0`, no `ERROR`/`CRITICAL` line, the summary line `0 failed, 0 error(s) of N
   tests` with N > 0, and every `WARNING` on the module explained (a `required` field on a table
-  with rows, a model without access rules, a missing column, a missing manifest key). `of 0
+  with rows, a model without access rules, a missing column, a missing manifest key, an icon
+  without a label). 20 logs nothing for a model without access: check that every new model
+  has a permission row (a row with a group) in `security/ir.access.csv`, or it is denied to
+  every user but the superuser. `of 0
   tests` (logged as a `WARNING`) means no test ran: write tests for the change.
 - A `-u` run on a database where the module is not installed runs no test yet exits 0 with
   `of 0 tests`, which is why install and tests share one database.
 - Demo data: use the project CI's setting. Unknown: no demo - 16-18 load demo by default, add
-  `--without-demo=all`; 19 loads none by default (`--with-demo` turns it on).
+  `--without-demo=all`; 19 and 20 load none by default (`--with-demo` turns it on).
 - If `scratch_<module>` already exists from an earlier run, drop it first (section 6).
 - Never pass `-i` or `-u` to a named database (the conf `db_name`, staging, dev, a customer
   copy) unless the user asks for it by name.
@@ -74,8 +80,8 @@ Export the template from the scratch database, where the module is installed:
 - 16-18: `mkdir -p <module_path>/i18n` first (the export does not create it: `FileNotFoundError`,
   exit 1), then `odoo-bin -c <conf> -d scratch_<module> --i18n-export=<module_path>/i18n/<module>.pot --modules=<module>`
   (`--modules` is required; the output path does not restrict the export).
-- 19: `odoo-bin i18n export -c <conf> -d scratch_<module> <module>` writes
-  `<module_path>/i18n/<module>.pot`.
+- 19 and 20: `odoo-bin i18n export -c <conf> -d scratch_<module> <module>` writes
+  `<module_path>/i18n/<module>.pot` (and creates `i18n/`).
 
 Then refresh every `.po` the module ships, keeping its file name (`vi_VN.po` stays `vi_VN.po`):
 
@@ -106,13 +112,15 @@ odoo-bin db -c <conf> drop scratch_<module>
 ```
 
 The options go before the subcommand. `db drop` removes the filestore too; `dropdb` leaves
-`<data_dir>/filestore/<db>` behind.
+`<data_dir>/filestore/<db>` behind. On 20, dropping a database that does not exist exits 1 with
+`psycopg2.errors.InvalidCatalogName`; that is not a failed cleanup.
 
 ## 7. Security (also the Step 6 fallback when the review agent is not installed)
 
-- [ ] Every new model has `ir.model.access.csv` rows; groups are the narrowest that work.
-- [ ] Company-bound models have the company record rule; relational fields to company-bound
-      comodels have `check_company=True`.
+- [ ] Every new model has `ir.model.access.csv` rows (20: permission rows in `ir.access.csv`);
+      groups are the narrowest that work.
+- [ ] Company-bound models have the company record rule (20: a group-less restriction row in
+      `ir.access.csv`); relational fields to company-bound comodels have `check_company=True`.
 - [ ] Every `sudo()` / `with_user(SUPERUSER_ID)` has its Brief `security` row: what it bypasses
       and the access check, token, or group check done before it. Bound results end in `_sudo`
       and never leave the method.

@@ -2,13 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.0.21]
+
+### Release Description
+Adds the Odoo 20 pack, and makes the toolkit Odoo-only. Odoo 20 breaks most 19 addons: `ir.model.access` and `ir.rule` give way to one `ir.access` model that denies by default, OWL 3 replaces `static props` and `useState`, FontAwesome, jQuery, QUnit and `t-esc` are gone, `odoo.http` is a package, `get_param` became typed getters, and many business models and fields were renamed (`product_uom` is `uom_id`, `hr.leave.type` is `hr.work.entry.type`, `stock.scrap` is a `stock.move`). The pack started from the 19 pack, was patched against the Odoo 20.0 community source, and was rechecked at commit `81171d3e8` (2026-12-15). Its samples were run on Odoo 20: a module written by an agent from the pack alone (9 of 9 tests, after three gaps it found were fixed), then an addon made of the newer samples (16 of 16 tests, with the views, a custom list view and a client action opened in Chrome). Receiving bus messages in JavaScript, embedded actions and the report converters were checked against the source only.
 
 ### Added
+- `skills/odoo-20.0/`: the Odoo 20 pack, made of `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, 18 guides and `api-highlights.md`.
+  - `api-highlights.md` lists what changed from 19, with `path:line` evidence, and what each `odoo-bin upgrade_code` script rewrites and leaves to you.
+  - The migration guide has tables of the business modules, models and fields renamed or removed since 19. The names were compared with the source of both versions.
+  - Security is rewritten for `ir.access`. It warns that the conversion script could grant too much access before December 2026: update the core checkout before running it.
+  - OWL is rewritten for OWL 3: plugins, hooks, registries, custom views, client actions, bus messages, and the output of `owl3-migration` that does not run on the current core.
+  - New, or much fuller than in the 19 pack: company-dependent fields, compute options, `selection_add`, sequences, the settings page, `odoo-bin` commands, bus notifications, `@api.readonly`, read-only API keys, `user_writeable`, HTTP mocking and record assertions, the attributes of each view type, field and view widgets, cron outcomes, embedded actions and report converters.
+  - Claims that were already false on 19 are gone: `message_post_with_view`, `useService("rpc")`, `from odoo.http import redirect`, tour `import tour`, calendar `date_end`, `fields_lines`.
+  - Conventions point at the house rules Odoo 20 ships in `<odoo_root>/skills/`. They are referenced, not copied.
+- `tests/test-skills.js`: code samples in the 20 pack may not use an API removed in 20 unless the sample is labelled as old or bad. The 20.0 testing guide joins the `freeze_time` check.
+- `tests/test_odoo_trace.sh`: an `ODOO_ROOT_20` block covering `CachedModel`, `ir.access.csv` xmlids, generated category xmlids and renamed `res.partner.bank` fields. With the 18, 19 and 20 checkouts it runs 131 checks.
+- `tests/evals/odoo-workflow/evals.json`: five Odoo 20 traps (25-29): porting access rights, the config parameter getter, `t-call` parameters, OWL 3 props and the `BaseCommon` test user. They have not been run with agents yet.
 - `website/`: a landing page (English and Vietnamese, light and dark): a terminal replaying real `odoo_trace` output on Odoo 18 source, the intro film (`intro.mp4`), the six failures it targets, the workflow, the trace helper, the `x_age_days` comparison, the benchmarks, the toolkit and the three install routes with copy buttons. `.github/workflows/pages.yml` publishes it to GitHub Pages when it changes on `main` (Settings → Pages → Source: GitHub Actions).
 - `lib/video/`: the 64-second intro film, as code. `intro.html` draws every frame as a function of time (the HUD, the architecture diagram, the `sale.order` trace graph, the pipeline, the benchmark charts); `score.mjs` synthesizes a 120 BPM score and a sound for every motion on the picture's cues; `render.py` renders both to a 1080p60 MP4 with Playwright and ffmpeg. Every `odoo_trace` line in it is the helper's output on Odoo 18.0 source, every number is from the benchmark. The rendered MP4 is ignored here.
 
 ### Changed
+- `odoo_trace.py`:
+  - Knows `models.CachedModel`: its kind, its `_auto` default and its core class in the MRO.
+  - The generated `module_category_*` citation finds the 20.0 `db.py` line.
+  - Labels read "Odoo 19+".
+- `odoo-workflow`, `definition-of-done.md`, `odoo-code-review`, `odoo-code-tracer`: Odoo 20 is supported.
+  - The S1 grep also finds `ir.access.csv` rows.
+  - On 20, a model without access logs nothing, so the definition of done checks for a permission row.
+  - `--test-tags /<module>` also runs the module's hoot tests through `CrossModule` (they need `websocket-client`, and are skipped but still counted without it).
+  - On 20, `db drop` of a missing database exits 1.
+  - `read_group`, `_access_domain`, `json2` / `bearer_scope` and the multi-company rule are covered per version.
+- `tests/odoo-workflow-greps.sh`: the single-quoted `inherit_id` check passes on 18, 19 and 20.
+- `README.md`, `README.vi.md`, `website/index.html` and the plugin descriptions now cover Odoo 16-20.
+- `.skillspector-baseline.yaml`: regenerated by SkillSpector 2.9.6. New entries are the same false positives as the 16-19 packs, each with a reason.
 - Removed the `slide`, `flow-diagram` and generic `code-review` skill packs and the `planner` agent: the toolkit is now Odoo-only. Odoo review stays with the `odoo-code-review` agent.
 
 ## [1.0.20]

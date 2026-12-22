@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks skills/odoo-workflow/scripts/odoo_trace.py on tests/fixtures/odoo_trace (a fake core
 # checkout in core/ plus custom addons in custom/), and on real checkouts when ODOO_ROOT_18 /
-# ODOO_ROOT_19 point at Odoo source trees. Runs under bash and zsh:
+# ODOO_ROOT_19 / ODOO_ROOT_20 point at Odoo source trees. Runs under bash and zsh:
 #   bash tests/test_odoo_trace.sh
 #   ODOO_ROOT_18=/path/to/odoo/18.0 ODOO_ROOT_19=/path/to/odoo/19.0 zsh tests/test_odoo_trace.sh
 set -u
@@ -251,15 +251,18 @@ cp "$WORK/core/odoo/release.py" "$WORK/fakeroot/odoo/"
 run "$WORK/empty" --odoo-root "$WORK/fakeroot" --addons "$C" model sale.order
 expect "core without base" 2 'core not located: no root holds base/__manifest__\.py'
 
-# real checkouts: the answers verified by hand against the 18.0 / 19.0 source
-for R in "${ODOO_ROOT_18:-}" "${ODOO_ROOT_19:-}"; do
+# real checkouts: the answers verified by hand against the 18.0 / 19.0 / 20.0 source
+for R in "${ODOO_ROOT_18:-}" "${ODOO_ROOT_19:-}" "${ODOO_ROOT_20:-}"; do
   [ -n "$R" ] || continue
   V=$(basename "$R")
+  M=$(sed -n 's/^version_info = (\([0-9]*\),.*/\1/p' "$R/odoo/release.py")
   real() { run "$WORK/empty" --odoo-root "$R" --addons "$R/addons" "$@"; }
   real field sale.order access_url
   expect "$V sale.order.access_url" 0 '^VERDICT: FOUND via parent portal\.mixin$'
-  real field sale.order delivery_date
-  expect "$V sale.order.delivery_date" 1 '^VERDICT: NOT FOUND: .*commitment_date'
+  if [ "$M" -lt 20 ]; then  # 20 adds sale.order.delivery_date
+    real field sale.order delivery_date
+    expect "$V sale.order.delivery_date" 1 '^VERDICT: NOT FOUND: .*commitment_date'
+  fi
   real field event.type.booth partner_id
   expect "$V event.type.booth.partner_id" 1 '^note: partner_id is defined on event\.booth '
   real field event.booth booth_category_id
@@ -299,6 +302,17 @@ for R in "${ODOO_ROOT_18:-}" "${ODOO_ROOT_19:-}"; do
   expect "$V chart template xmlid" 0 '^VERDICT: GENERATED account\.1_chart1111 at install: chart template row of l10n_vn '
   real xmlid l10n_vn.chart1111
   expect "$V chart template row is no xmlid" 1 'per company as account\.<company id>_chart1111'
+  [ "$M" -ge 20 ] || continue
+  real model res.currency
+  expect "$V CachedModel kind" 0 '^type=Cached _auto=True \(Cached default\) '
+  real method res.currency _cached_data
+  expect "$V CachedModel core method" 0 'odoo/orm/models_cached\.py:[0-9]+ core CachedModel .*def _cached_data'
+  real xmlid hr.access_hr_employee_user
+  expect "$V ir.access.csv row" 0 'hr/security/ir\.access\.csv:[0-9]+ hr access_hr_employee_user$'
+  real xmlid base.module_category_services_timesheets
+  expect "$V generated category cites db.py" 0 "^VERDICT: GENERATED .*hr_timesheet's manifest; source .*odoo/modules/db\.py:[0-9]+$"
+  real field res.partner.bank acc_number
+  expect "$V res.partner.bank.acc_number renamed" 1 '^VERDICT: NOT FOUND: .*account_number'
 done
 
 echo "$passes checks passed, $fails failed"

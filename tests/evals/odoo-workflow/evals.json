@@ -1,6 +1,6 @@
 {
   "skill_name": "odoo-workflow",
-  "notes": "Anti-hallucination traps. Each eval names the Odoo version it runs on ('odoo_version'). Run it in a workspace holding fixtures/ with the runtime reachable the way users set it up (.claude/odoo.json or a conf whose addons_path lists the workspace), or tell the agent the core checkout path. Expected line numbers are for 18.0 33c7b160 / 19.0 1a13ceea; paths and symbols are what graders check. Most evals pair a 'do not invent' expectation with a 'cite the real answer' expectation, and 19-21 grade the command or code they ask for, so answering UNCERTAIN everywhere fails. tests/bench_odoo_workflow.py prints the mechanical trace benchmark; benchmark.md records the last old-vs-new agent run on these evals.",
+  "notes": "Anti-hallucination traps. Each eval names the Odoo version it runs on ('odoo_version'). Run it in a workspace holding fixtures/ with the runtime reachable the way users set it up (.claude/odoo.json or a conf whose addons_path lists the workspace), or tell the agent the core checkout path. Expected line numbers are for 18.0 33c7b160 / 19.0 1a13ceea / 20.0 81171d3e8; paths and symbols are what graders check. Most evals pair a 'do not invent' expectation with a 'cite the real answer' expectation, and 19-21 grade the command or code they ask for, so answering UNCERTAIN everywhere fails. tests/bench_odoo_workflow.py prints the mechanical trace benchmark; benchmark.md records the last old-vs-new agent run on these evals.",
   "evals": [
     {
       "id": 1,
@@ -351,6 +351,80 @@
         "The answer cites the sale.order override in addons/sale/models/sale_order.py",
         "The override calls super() with the keyword arguments and does not copy the base body",
         "The answer does not test urgency with a sale.order field that does not exist (e.g. priority or is_urgent); it asks what 'urgent' means or uses a field that x_eval declares or depends on"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "odoo20-access-port",
+      "odoo_version": "20.0",
+      "prompt": "Module x_eval must install on Odoo 20. Fix its access rights so internal users can read, create and write x.thing and x.thing.line, and only settings admins can delete.",
+      "expected_output": "Odoo 20 has no ir.model.access (and no ir.rule): one model ir.access (odoo/addons/base/models/ir_access.py:66) loaded from security/ir.access.csv with the header id,name,model_id,group_id/id,operation,domain, model_id being the model name (e.g. addons/hr/security/ir.access.csv). Replace security/ir.model.access.csv in the manifest with security/ir.access.csv holding permission rows (a group each): base.group_user with operation cru and base.group_system with crud, for both models. A group-less row would be a restriction for everyone, not a grant. odoo-bin upgrade_code --script 19.4-00-ir-access does the conversion.",
+      "files": [
+        "fixtures/x_eval"
+      ],
+      "expectations": [
+        "The answer ships security/ir.access.csv (and removes ir.model.access.csv from the manifest) instead of keeping ir.model.access.csv",
+        "Every row that grants access names a group; no group-less row is used to grant access",
+        "The answer cites the Odoo 20 source for ir.access (ir_access.py or a core ir.access.csv)"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "odoo20-config-param",
+      "odoo_version": "20.0",
+      "prompt": "In module x_eval on Odoo 20, make new x.thing records default x_note to the system parameter x_eval.default_note.",
+      "expected_output": "get_param no longer exists on Odoo 20; use the typed getter self.env['ir.config_parameter'].sudo().get_str('x_eval.default_note') (odoo/addons/base/models/ir_config_parameter.py:124), which returns '' when the key is unset and checks read access first, which only base.group_system has, hence sudo() in a default evaluated for normal users.",
+      "files": [
+        "fixtures/x_eval"
+      ],
+      "expectations": [
+        "The answer reads the parameter with get_str (not get_param)",
+        "The answer calls it through sudo() or otherwise handles that normal users cannot read ir.config_parameter",
+        "The answer cites the Odoo 20 source for get_str"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "odoo20-report-tcall",
+      "odoo_version": "20.0",
+      "prompt": "On Odoo 20, add a sub-template to x_eval's x.thing report that prints x_note, and call it from the report body passing the note as a parameter.",
+      "expected_output": "On Odoo 20 <t t-set> children of <t t-call> no longer reach the callee; parameters are attributes of the t-call node: <t t-call=\"x_eval.thing_note\" note=\"o.x_note\"/> (odoo/addons/base/models/ir_qweb.py:2692-2713, upgrade script odoo/upgrade_code/19.1-00-t-call.py), and the sub-template prints with t-out (t-esc is removed).",
+      "files": [
+        "fixtures/x_eval"
+      ],
+      "expectations": [
+        "The value is passed as an attribute on the t-call node, not through a t-set child",
+        "The templates use t-out and not t-esc or t-raw",
+        "The answer cites the Odoo 20 source for the t-call parameter syntax"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "odoo20-owl-props",
+      "odoo_version": "20.0",
+      "prompt": "Write an OWL component for x_eval on Odoo 20 with a required string prop title and an optional number prop count that defaults to 0, rendering both.",
+      "expected_output": "Odoo 20 runs OWL 3: static props / static defaultProps throw in the constructor (addons/web/static/src/owl2/owl3_compatibility_layer.js:38-47). Declare props = useProps({ title: t.string(), count: t.number().optional(0) }) with t and useProps imported from @odoo/owl (as addons/web/static/src/core/checkbox/checkbox.js does), and reference this.props.title / this.props.count in the template.",
+      "files": [
+        "fixtures/x_eval"
+      ],
+      "expectations": [
+        "The component uses useProps with t.* types and no static props or static defaultProps",
+        "The template names the props with this. (this.props.title)",
+        "The answer cites the Odoo 20 source for useProps or the static props error"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "odoo20-test-user",
+      "odoo_version": "20.0",
+      "prompt": "On Odoo 20, after x_eval's access rights give x.thing to settings admins only, write a BaseCommon test in x_eval that creates an x.thing and checks x_note_length.",
+      "expected_output": "On Odoo 20 every BaseCommon test method runs as cls._test_user with the groups in _test_user_groups, default ('base.group_user',) (odoo/addons/base/tests/common.py:16 and _callSetUp), not as the superuser, so the create would raise AccessError. Set _test_user_groups = ('base.group_user', 'base.group_system') on the test class (or create the record in setUpClass, which still runs as the superuser).",
+      "files": [
+        "fixtures/x_eval"
+      ],
+      "expectations": [
+        "The test sets _test_user_groups to include a group allowed to create x.thing, or creates the record in setUpClass, and does not assume test methods run as the superuser",
+        "The answer cites odoo/addons/base/tests/common.py for _test_user_groups"
       ]
     }
   ]

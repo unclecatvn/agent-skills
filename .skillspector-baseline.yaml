@@ -44,11 +44,23 @@ fingerprints:
   rule_id: RP1
   file: odoo-19.0/AGENTS.md
   reason: Accepted finding (auto-generated baseline)
-- hash: sha256:e52bc55bc6d0248b52b32bae3d15c110b66fbfa241003c15100e19913f4a89be
+- hash: sha256:82736398b76f3a549e313dcfe6829c5564febe8dd26ae7e563ecb4b5f38cb9cb
+  rule_id: RP1
+  file: odoo-20.0/AGENTS.md
+  reason: Install instructions (npx skills add) in the pack setup guide, same text as the 16-19 packs; documentation, nothing runs.
+- hash: sha256:6b9f0036febaf3ed4d5b0c76eb5f975efcf54034790515e923e8c872dd0ceec9
+  rule_id: RP1
+  file: odoo-20.0/AGENTS.md
+  reason: Install instructions (npx skills add) in the pack setup guide, same text as the 16-19 packs; documentation, nothing runs.
+- hash: sha256:6f41d757e50d4b3ac1b5a2cbe99e2c2392519490c49d017c8d9bd9a149ebfe95
+  rule_id: RP1
+  file: odoo-20.0/AGENTS.md
+  reason: Install instructions (npx skills add) in the pack setup guide, same text as the 16-19 packs; documentation, nothing runs.
+- hash: sha256:fba087d0793c549613266d2a5c85419255f23bfa9f2a912bcf4ae0b023461363
   rule_id: AS1
   file: odoo-workflow/scripts/odoo_trace.py
   reason: Reads only the project runtime pointers .claude/odoo.json and .claude/launch.json (Odoo core path, conf, db name) to locate the Odoo source; read-only, nothing sent anywhere.
-- hash: sha256:57eb0301810f6d47bcb29bab7762f5d8ceb1d8331f7ba52e8418a8f50ac23f16
+- hash: sha256:0a2a8757ce23a33f4eea9d04f66f06f11dc0e7a8dbf10e64c5cb784bccd738dd
   rule_id: AS1
   file: odoo-workflow/scripts/odoo_trace.py
   reason: Reads only the project runtime pointers .claude/odoo.json and .claude/launch.json (Odoo core path, conf, db name) to locate the Odoo source; read-only, nothing sent anywhere.
@@ -72,6 +84,10 @@ fingerprints:
   rule_id: MP3
   file: odoo-19.0/references/odoo-19-testing-guide.md
   reason: Accepted finding (auto-generated baseline)
+- hash: sha256:1810311e6af173677c258a0062b6bbc63b0921a26234be11c9dbf75dd5ab3538
+  rule_id: MP3
+  file: odoo-20.0/references/odoo-20-testing-guide.md
+  reason: Odoo test documentation (database state between tests), not agent memory.
 - hash: sha256:5e1d5f17f4fcee87b63623739bd437f88bc92d37a2654dc82f602910083e9730
   rule_id: PE3
   file: odoo-16.0/references/odoo-16-controller-guide.md
@@ -100,15 +116,23 @@ fingerprints:
   rule_id: PE3
   file: odoo-19.0/references/odoo-19-model-guide.md
   reason: Accepted finding (auto-generated baseline)
-- hash: sha256:d1ccbca573caad9c8ee8d2b6a352327c04e323d9a8850d0c7acef2867505628a
+- hash: sha256:4eba23b99e0dcbfc8e7496d5b7134a4f0511735ef487d73e3533a4045f70bb44
+  rule_id: PE2
+  file: odoo-20.0/CLAUDE.md
+  reason: Odoo ORM recordset.sudo(), not the shell sudo command.
+- hash: sha256:0ae1330b9a89d5565bc4c208f28e7408432574c8d3d065d998fe4ac5e9052bb5
+  rule_id: PE3
+  file: odoo-20.0/references/odoo-20-model-guide.md
+  reason: Odoo self.env / portal access tokens in examples; no credential files are read.
+- hash: sha256:f8f56e4ccf549b69b6f382a7d835481780ce19e865f845781f7404bd6a6c1a19
   rule_id: PE2
   file: odoo-workflow/SKILL.md
   reason: Odoo ORM recordset.sudo(), not the shell sudo command.
-- hash: sha256:8585143f5783fb0d4370ede67778cb0061e666f52da85c6245718217c16071d8
+- hash: sha256:6a7f8d39a947ca99cb107fb43ec3ac4a8ea245e2382eb61d8e6a60fb68a24ba4
   rule_id: PE2
   file: odoo-workflow/SKILL.md
   reason: Odoo ORM recordset.sudo(), not the shell sudo command.
-- hash: sha256:3a8c555aa002b0b6b720229cf45f408daa825f9031088fede210054e28a49c36
+- hash: sha256:4c5d884086fcd1a31fe2e62153fb6f0f60196216f239cbc58adf145f509d1a61
   rule_id: PE3
   file: odoo-workflow/SKILL.md
   reason: Odoo portal access tokens (access_token on portal.mixin) as an access check before sudo(); no credential files.
@@ -376,7 +400,15 @@ fingerprints:
   rule_id: P2
   file: odoo-19.0/references/odoo-19-reports-guide.md
   reason: Accepted finding (auto-generated baseline)
-- hash: sha256:7264d5d9d2d0b7bcfc16f982941257f5fec7674fe13bccf3b8149956ef5b8442
+- hash: sha256:e28a201aa9c58c27dc627477f9132128cd831273fe7a6cc6a9b5c7091804aa39
+  rule_id: P1
+  file: odoo-20.0/references/odoo-20-performance-guide.md
+  reason: Odoo developer mode (?debug=1) in a profiling how-to, not an instruction override.
+- hash: sha256:741517c6886d2fa7932f6edc5f6d027ba454d1cf49404d131f6227b5f0d93726
+  rule_id: P2
+  file: odoo-20.0/references/odoo-20-reports-guide.md
+  reason: XML comments in an Odoo QWeb example, not hidden instructions.
+- hash: sha256:821ebb0a35f290017685cbb56ced8ede395d289b094c4da76a3bd45e530d2e13
   rule_id: RA2
   file: odoo-workflow/scripts/odoo_trace.py
   reason: Error text telling the user which .claude/odoo.json to write; the helper never writes files.

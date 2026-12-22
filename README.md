@@ -35,7 +35,7 @@ This repository gives the assistant three things against that:
 
 | Part | What it does |
 | --- | --- |
-| **Odoo reference packs** (16.0, 17.0, 18.0, 19.0) | Version-specific guides for models, fields, views, OWL, security, controllers, reports, tests, migrations, translations and performance, plus an `api-highlights.md` list of what not to use in that version. |
+| **Odoo reference packs** (16.0, 17.0, 18.0, 19.0, 20.0) | Version-specific guides for models, fields, views, OWL, security, controllers, reports, tests, migrations, translations and performance, plus an `api-highlights.md` list of what not to use in that version. |
 | **Odoo Workflow skill** | A procedure the assistant follows for every Odoo change: find the runtime, trace the real source with a bundled helper, write a Context Brief where every claim has a `file:line`, implement the smallest change, then prove it on a throwaway database. |
 | **Agents** | A code tracer and a scored code reviewer that share the same version and runtime rules. |
 
@@ -222,7 +222,7 @@ flowchart LR
 | **2. Context Brief** | One row per symbol the change touches, each with exactly one of `file:line`, `NOT FOUND`, `UNCERTAIN: <what is missing>` or `AMBIGUOUS: <modules>`. No `file:line`, no code. Rules cover redefined fields, related paths, `depends`, override order, generated xmlids, magic fields, xpath anchors, multi-company, schema changes and `sudo()`. |
 | **3. Plan** | At most ten bullets; one commit and PR per git repository touched. |
 | **4. Implement** | The narrowest hook, `super()` plus the smallest delta, `_inherit = 'model'`, new files listed in the manifest, `_sudo` naming, translatable strings. |
-| **5. Definition of done** | [Commands checked on Odoo 18 and 19](skills/odoo-workflow/references/definition-of-done.md): install and test on `scratch_<module>`, the test summary must count more than 0 tests, upgrade on a database copy when there is a migration, no unloaded files, ACL and company rules, `.pot`/`.po` refresh that keeps file names, the project's linter, hygiene checks per repository, then drop the scratch database. |
+| **5. Definition of done** | [Commands checked on Odoo 18, 19 and 20](skills/odoo-workflow/references/definition-of-done.md): install and test on `scratch_<module>`, the test summary must count more than 0 tests, upgrade on a database copy when there is a migration, no unloaded files, ACL and company rules, `.pot`/`.po` refresh that keeps file names, the project's linter, hygiene checks per repository, then drop the scratch database. |
 | **6. Hand off** | The `odoo-code-review` agent, or its checklist if the agent is not installed. |
 
 Two shortcuts keep it proportionate:
@@ -290,6 +290,7 @@ Ask for the evidence: the Brief, the test summary line, and which checks were sk
 | [Odoo 17.0](skills/odoo-17.0/) | Version-specific development references and API highlights. |
 | [Odoo 18.0](skills/odoo-18.0/) | Version-specific development references and API highlights. |
 | [Odoo 19.0](skills/odoo-19.0/) | Version-specific development references and API highlights. |
+| [Odoo 20.0](skills/odoo-20.0/) | Version-specific development references, API highlights, and what breaks when porting from 19. |
 | [Odoo Workflow](skills/odoo-workflow/) | Trace-first procedure for every Odoo change: runtime detection, the trace helper, a cited Context Brief, and a definition of done run on a throwaway database. |
 | [Odoo Commit](skills/odoo-commit/) | Odoo-style commit messages, explicit staging, and commit preparation. |
 | [DTG Base](skills/dtg-base/) | References for DTGBase utilities: dates, timezones, batches, barcodes, text, and files. |
@@ -312,10 +313,12 @@ testing, performance, transactions, migrations, translations, mixins, manifests,
 
 ## Odoo versions and runtime
 
-Install the pack that matches your project: **16.0, 17.0, 18.0 or 19.0**. The workflow, its helper
-and this release's corrections to the 18.0 and 19.0 packs were checked against the Odoo 18 and 19
-source; the rest of the packs, and 16.0/17.0 in particular, are maintained without a full
-re-verification against a checkout.
+Install the pack that matches your project: **16.0, 17.0, 18.0, 19.0 or 20.0**. The workflow and its
+helper were checked against the Odoo 18, 19 and 20 source. The 20.0 pack was built from the 19.0 pack,
+patched claim by claim against Odoo 20.0 community (`81171d3e8`); Odoo 20 breaks most 19 addons
+(`ir.access` replaces `ir.model.access` and `ir.rule`, OWL 3, no FontAwesome, no `t-esc`), and its
+`api-highlights.md` lists what to change and which `odoo-bin upgrade_code` script does it. The
+16.0/17.0 packs are maintained without a full re-verification against a checkout.
 
 The helper takes the first of:
 
@@ -404,7 +407,7 @@ If you change the helper, the greps or the workflow, also run the real-source ch
 checkouts you have:
 
 ```bash
-ODOO_ROOT_18=/path/to/odoo/18.0 ODOO_ROOT_19=/path/to/odoo/19.0 bash tests/test_odoo_trace.sh
+ODOO_ROOT_18=/path/to/odoo/18.0 ODOO_ROOT_19=/path/to/odoo/19.0 ODOO_ROOT_20=/path/to/odoo/20.0 bash tests/test_odoo_trace.sh
 ODOO_ROOT=/path/to/odoo/18.0 bash tests/odoo-workflow-greps.sh
 python3 tests/bench_odoo_workflow.py --odoo 18.0=/path/to/odoo/18.0 --odoo 19.0=/path/to/odoo/19.0
 ```
